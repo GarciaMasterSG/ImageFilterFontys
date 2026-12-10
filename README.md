@@ -41,6 +41,7 @@ python main.py --images "dataset/images/train" --labels "dataset/labels/train"
 |---|---|
 | R | Delete image and annotation |
 | N | Next image |
+| B | Back |
 | Q | Quit application |
 
 ## Dataset Structure
