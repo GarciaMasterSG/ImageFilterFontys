@@ -39,19 +39,27 @@ def image_filter(images_folder, annotations_folder):
     annotations_folder = Path(annotations_folder)
 
     images_list = sorted(images_folder.glob("*"))
+    
+    images_list_length = len(images_list)
 
-    for image_path in images_list:
+    index = 0
+    
+    while index < images_list_length:
+
+        image_path = images_list[index]
 
         annotation_path = annotations_folder / f"{image_path.stem}.txt"
 
         if not annotation_path.exists():
             print(f"No annotation found for: {image_path.name}")
+            index += 1
             continue
 
         image = cv2.imread(str(image_path))
 
         if image is None:
             print(f"Could not read image: {image_path}")
+            index += 1
             continue
 
         height, width, _ = image.shape
@@ -99,7 +107,7 @@ def image_filter(images_folder, annotations_folder):
 
         cv2.putText(
             image,
-            "R: Delete | N: Next | Q: Quit",
+            "R: Delete | N: Next | B: Back | Q: Quit",
             (20, 35),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.7,
@@ -115,16 +123,26 @@ def image_filter(images_folder, annotations_folder):
 
             image_path.unlink()
             annotation_path.unlink()
+            index += 1
 
             print(f"{image_path.name} was removed")
             print(f"{annotation_path.name} was removed")
 
         elif key == ord("n"):
+            index += 1
             continue
 
         elif key == ord("q"):
             print("Filtering stopped")
             break
+        
+        elif key == ord("b"):
+            if index > 0:
+                index -= 1
+            else:
+                print("Already at the first image. Cannot go back.")
+            continue
+        
 
     cv2.destroyAllWindows()
 
