@@ -66,6 +66,10 @@ def image_filter(images_folder, annotations_folder):
 
         with open(annotation_path, "r") as file:
             annotations = file.readlines()
+            
+        annotations_count = 0
+        
+        annotation_list = []
 
         for annotation in annotations:
 
@@ -97,14 +101,17 @@ def image_filter(images_folder, annotations_folder):
 
             cv2.putText(
                 image,
-                str(int(class_id)),
+                str(f"Class: {int(class_id)} ID: {annotations_count + 1}"),
                 (x1, max(y1 - 10, 20)),
                 cv2.FONT_HERSHEY_SIMPLEX,
                 0.6,
                 (0, 255, 0),
                 2
             )
-
+            
+            annotations_count += 1
+            annotation_list.append((int(class_id), x1, y1, x2, y2))
+            
         cv2.putText(
             image,
             "R: Delete | N: Next | B: Back | Q: Quit",
@@ -114,8 +121,20 @@ def image_filter(images_folder, annotations_folder):
             (255, 0, 0),
             2
         )
+        
+        cv2.putText(
+            image,
+            "1-9: Delete Annotation ID",
+            (20, 65),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            (255, 0, 0),
+            2
+        )
 
         cv2.imshow("Dataset Image Filter", image)
+        
+        print(f"Annotation_list for {image_path.name}: {annotation_list}")
 
         key = cv2.waitKey(0) & 0xFF
 
@@ -142,6 +161,24 @@ def image_filter(images_folder, annotations_folder):
             else:
                 print("Already at the first image. Cannot go back.")
             continue
+        
+        elif ord("1") <= key <= ord("9"):
+
+            annotation_id_to_remove = int(chr(key)) - 1
+
+            if annotation_id_to_remove < len(annotations):
+
+                annotations.pop(annotation_id_to_remove)
+
+                with open(annotation_path, "w") as file:
+                    file.writelines(annotations)
+
+                print(f"Annotation ID {annotation_id_to_remove + 1} removed")
+
+            else:
+                print("Annotation ID does not exist")
+
+                continue
         
 
     cv2.destroyAllWindows()
